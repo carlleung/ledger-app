@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 import { fmtMoney } from "@/lib/format";
 import { currencySymbol, type TxType } from "@/lib/types";
 
-function HistoryPage() {
+function HistoryContent() {
   const { ready, txs, settings } = useStore();
   const [search, setSearch] = useState("");
   const [filterMonth, setFilterMonth] = useState<string | null>(null);
@@ -22,16 +22,6 @@ function HistoryPage() {
       return matchesSearch && matchesMonth;
     });
   }, [txs, search, filterMonth]);
-
-  const months = useMemo(() => {
-    return [...Array(12)].map((_, i) => {
-      const m = String(i + 1).padStart(2, "0");
-      return {
-        label: `${new Date().getFullYear()}-${m}`,
-        value: `${new Date().getFullYear()}-${m}`,
-      };
-    }).reverse();
-  }, []);
 
   if (!ready) {
     return <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />;
@@ -87,7 +77,7 @@ function HistoryPage() {
 export default function HistoryPage() {
   return (
     <Shell>
-      <HistoryPage />
+      <HistoryContent />
     </Shell>
   );
 }
