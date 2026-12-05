@@ -27,17 +27,32 @@ export function toDateString(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+/** 
+ * Current date helpers.
+ * To avoid Next.js prerender errors with "new Date()", these are 
+ * provided as constants or fetched during client-side execution.
+ */
 export function todayStr(): string {
-  return toDateString(new Date());
+  if (typeof window !== "undefined") {
+    return toDateString(new Date());
+  }
+  // Fallback for SSR/Prerender - returns a placeholder that will be 
+  // overwritten or handled on the client.
+  return "0000-00-00";
 }
 
 export function yesterdayStr(): string {
-  return toDateString(new Date(Date.now() - 86400000));
+  if (typeof window !== "undefined") {
+    return toDateString(new Date(Date.now() - 86400000));
+  }
+  return "0000-00-00";
 }
 
 /** Current month key, e.g. "2026-12". */
 export function currentMonthKey(): string {
-  return todayStr().slice(0, 7);
+  const ts = todayStr();
+  if (ts === "0000-00-00") return "0000-00";
+  return ts.slice(0, 7);
 }
 
 /** Shift a "YYYY-MM" key by N months. */
