@@ -50,9 +50,7 @@ function HistoryPage() {
             {[...Array(12)].map((_, i) => {
               const m = String(i + 1).padStart(2, "0");
               return <option key={m} value={`${new Date().getFullYear()}-${m}`}>{new Date().getFullYear()}-{m}</option>;
-            }).reverse().map(opt => (
-               <option key={opt.value} value={opt.value}>{opt.label}</option>
-            )).reverse(); // Simplistic - better to generate dynamic months or use a picker
+            }).reverse()}
           </select>
         </div>
       </div>
