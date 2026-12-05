@@ -23,6 +23,16 @@ function HistoryPage() {
     });
   }, [txs, search, filterMonth]);
 
+  const months = useMemo(() => {
+    return [...Array(12)].map((_, i) => {
+      const m = String(i + 1).padStart(2, "0");
+      return {
+        label: `${new Date().getFullYear()}-${m}`,
+        value: `${new Date().getFullYear()}-${m}`,
+      };
+    }).reverse();
+  }, []);
+
   if (!ready) {
     return <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />;
   }
@@ -49,7 +59,11 @@ function HistoryPage() {
             <option value="">所有月份</option>
             {[...Array(12)].map((_, i) => {
               const m = String(i + 1).padStart(2, "0");
-              return <option key={m} value={`${new Date().getFullYear()}-${m}`}>{new Date().getFullYear()}-{m}</option>;
+              return (
+                <option key={m} value={`${new Date().getFullYear()}-${m}`}>
+                  {new Date().getFullYear()}-{m}
+                </option>
+              );
             }).reverse()}
           </select>
         </div>
