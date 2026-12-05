@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Card, EmptyState } from "@/components/EmptyState";
 import { MonthNav } from "@/components/MonthNav";
 import { Shell } from "@/components/Shell";
@@ -14,25 +14,32 @@ import { categoryOf, EXPENSE_CATEGORIES } from "@/lib/categories";
 
 function Dashboard() {
   const { ready, txs, settings } = useStore();
-  const [month, setMonth] = useState(currentMonthKey());
+  const [month, setMonth] = useState<string | null>(null);
+
+  // Set the month only on client mount to prevent hydration mismatch
+  useEffect(() => {
+    setMonth(currentMonthKey());
+  }, []);
 
   const { income, expense, balance, monthTxs } = useMemo(() => {
-    const monthTxs = txs.filter((t) => t.date.startsWith(month));
-    let income = 0;
-    let expense = 0;
-    for (const t of monthTxs) {
-      if (t.type === "income") income += t.amount;
-      else expense += t.amount;
+    if (!month) return { income: 0, expense: 0, balance: 0, monthTxs: [] };
+    
+    const filtered = txs.filter((t) => t.date.startsWith(month));
+    let inc = 0;
+    let exp = 0;
+    for (const t of filtered) {
+      if (t.type === "income") inc += t.amount;
+      else exp += t.amount;
     }
     return {
-      income,
-      expense,
-      balance: income - expense,
-      monthTxs: [...monthTxs].sort((a, b) => b.createdAt - a.createdAt),
+      income: inc,
+      expense: exp,
+      balance: inc - exp,
+      monthTxs: [...filtered].sort((a, b) => b.createdAt - a.createdAt),
     };
   }, [txs, month]);
 
-  if (!ready) {
+  if (!ready || !month) {
     return (
       <div className="space-y-4">
         <div className="h-10 w-32 animate-pulse rounded-full bg-slate-200" />
@@ -68,7 +75,7 @@ function Dashboard() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <MonthNav month={month} onChange={setMonth} />
+        <MonthNav month={month || ""} onChange={setMonth} />
       </div>
 
       {/* Hero summary */}
